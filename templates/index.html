@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+
+{% block title %}Tarnab Chabara - Premium Fashion Designer{% endblock %}
+
+{% block content %}
+<!-- Hero Slider -->
+<section class="hero-slider">
+    {% for slider in sliders %}
+    <div class="hero-slide" style="background-image: url('{{ slider.image or '/static/images/img1.png' }}')">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="hero-subtitle">{{ slider.subtitle or 'New Collection 2026' }}</span>
+            <h2>{{ slider.title }}</h2>
+            <div class="hero-tagline">
+                <span class="line"></span>
+                <span>Where Elegance Meets Style</span>
+            </div>
+            <p>{{ slider.description or 'Discover our exclusive collection of handcrafted ethnic wear. Premium quality fabrics meets contemporary design.' }}</p>
+            {% if slider.button_text %}
+            <a href="{{ slider.link or url_for('products') }}" class="btn btn-primary btn-lg">{{ slider.button_text }}</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    <div class="slider-nav">
+        <button class="slider-prev"><i class="fas fa-chevron-left"></i></button>
+        <button class="slider-next"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="slider-dots"></div>
+</section>
+
+<!-- Categories -->
+<section class="categories-banner">
+    <div class="container">
+        <div class="categories-grid">
+            <a href="{{ url_for('products', category='sarees') }}" class="category-card">
+                <img src="/static/images/img1.png" alt="Sarees">
+                <div class="category-overlay">
+                    <h4>Sarees</h4>
+                    <span>Explore Collection</span>
+                </div>
+            </a>
+            <a href="{{ url_for('products', category='lehengas') }}" class="category-card">
+                <img src="/static/images/img2.png" alt="Lehengas">
+                <div class="category-overlay">
+                    <h4>Lehengas</h4>
+                    <span>Explore Collection</span>
+                </div>
+            </a>
+            <a href="{{ url_for('products', category='kurtis') }}" class="category-card">
+                <img src="/static/images/img1.png" alt="Kurtis">
+                <div class="category-overlay">
+                    <h4>Kurtis</h4>
+                    <span>Explore Collection</span>
+                </div>
+            </a>
+            <a href="{{ url_for('products', category='gowns') }}" class="category-card">
+                <img src="/static/images/img2.png" alt="Gowns">
+                <div class="category-overlay">
+                    <h4>Gowns</h4>
+                    <span>Explore Collection</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="featured-products-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-title">
+                <h2>Featured Products</h2>
+                <p>Handpicked designs for the discerning woman</p>
+            </div>
+            <a href="{{ url_for('products') }}" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        {% if featured_products %}
+        <div class="products-grid">
+            {% for product in featured_products %}
+            <div class="product-card">
+                <div class="product-image">
+                    <a href="{{ url_for('product_detail', slug=product.slug) }}">
+                        <img src="{{ product.thumbnail or '/static/images/img1.png' }}" alt="{{ product.name }}">
+                    </a>
+                    <div class="product-badges">
+                        {% if product.is_new %}
+                        <span class="badge badge-new">New</span>
+                        {% endif %}
+                        {% if product.is_sale %}
+                        <span class="badge badge-sale">Sale</span>
+                        {% endif %}
+                        {% if product.is_bestseller %}
+                        <span class="badge badge-hot">Bestseller</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-actions">
+                        <button class="action-btn" onclick="quickView('{{ product.id }}')" title="Quick View">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn" onclick="addToWishlist({{ product.id }})" title="Add to Wishlist">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                        <button class="action-btn" onclick="addToCart({{ product.id }})" title="Add to Cart">
+                            <i class="fas fa-shopping-bag"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Fashion</span>
+                    <h3><a href="{{ url_for('product_detail', slug=product.slug) }}">{{ product.name }}</a></h3>
+                    <div class="product-rating">
+                        <div class="stars">
+                            {% for i in range(5) %}
+                            <i class="fas fa-star {% if i < product.rating %}filled{% endif %}"></i>
+                            {% endfor %}
+                        </div>
+                        <span>({{ product.review_count }})</span>
+                    </div>
+                    <div class="product-price">
+                        <span class="current-price">₹{{ "%.2f"|format(product.price) }}</span>
+                        {% if product.compare_price %}
+                        <span class="original-price">₹{{ "%.2f"|format(product.compare_price) }}</span>
+                        <span class="discount">{{ product.discount_percent }}% off</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <h3>Featured Products Coming Soon</h3>
+            <p>We are curating our best collection for you</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Browse All Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="new-arrivals-section" style="background: var(--gray-light);">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-title">
+                <h2>New Arrivals</h2>
+                <p>Fresh designs just added to our collection</p>
+            </div>
+            <a href="{{ url_for('products', sort='newest') }}" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="products-grid products-grid-4">
+            <div class="product-card">
+                <div class="product-image">
+                    <a href="{{ url_for('product_detail', slug='royal-silk-saree') }}">
+                        <img src="/static/images/img1.png" alt="Royal Silk Saree">
+                    </a>
+                    <span class="badge badge-new" style="position: absolute; top: 12px; left: 12px;">New</span>
+                </div>
+                <div class="product-info">
+                    <h3><a href="{{ url_for('product_detail', slug='royal-silk-saree') }}">Royal Silk Saree</a></h3>
+                    <div class="product-price">
+                        <span class="current-price">₹8,999</span>
+                        <span class="original-price">₹12,999</span>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                    <a href="{{ url_for('product_detail', slug='designer-lehenga') }}">
+                        <img src="/static/images/img2.png" alt="Designer Lehenga">
+                    </a>
+                    <span class="badge badge-new" style="position: absolute; top: 12px; left: 12px;">New</span>
+                </div>
+                <div class="product-info">
+                    <h3><a href="{{ url_for('product_detail', slug='designer-lehenga') }}">Designer Lehenga</a></h3>
+                    <div class="product-price">
+                        <span class="current-price">₹12,999</span>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                    <a href="{{ url_for('product_detail', slug='cotton-kurti') }}">
+                        <img src="/static/images/img1.png" alt="Cotton Kurti">
+                    </a>
+                    <span class="badge badge-new" style="position: absolute; top: 12px; left: 12px;">New</span>
+                </div>
+                <div class="product-info">
+                    <h3><a href="{{ url_for('product_detail', slug='cotton-kurti') }}">Cotton Kurti</a></h3>
+                    <div class="product-price">
+                        <span class="current-price">₹1,999</span>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                    <a href="{{ url_for('product_detail', slug='evening-gown') }}">
+                        <img src="/static/images/img2.png" alt="Evening Gown">
+                    </a>
+                    <span class="badge badge-new" style="position: absolute; top: 12px; left: 12px;">New</span>
+                </div>
+                <div class="product-info">
+                    <h3><a href="{{ url_for('product_detail', slug='evening-gown') }}">Evening Gown</a></h3>
+                    <div class="product-price">
+                        <span class="current-price">₹7,999</span>
+                        <span class="original-price">₹9,999</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Banner Grid -->
+<section class="banner-grid-section">
+    <div class="container">
+        <div class="banner-grid">
+            <div class="banner-card large-banner">
+                <img src="/static/images/img1.png" alt="Bridal Collection">
+                <div class="banner-content">
+                    <h3>Bridal Collection 2026</h3>
+                    <p>Make your special day unforgettable with our exclusive bridal wear</p>
+                    <a href="{{ url_for('products', category='lehengas') }}" class="btn btn-primary">Explore Now</a>
+                </div>
+            </div>
+            <div class="banner-card">
+                <img src="/static/images/img2.png" alt="Festive Wear">
+                <div class="banner-content">
+                    <h3>Festive Special</h3>
+                    <p>Celebrate in style with vibrant designs</p>
+                    <a href="{{ url_for('products', category='sarees') }}" class="btn btn-primary">Shop Now</a>
+                </div>
+            </div>
+            <div class="banner-card">
+                <img src="/static/images/img1.png" alt="Daily Wear">
+                <div class="banner-content">
+                    <h3>Daily Elegance</h3>
+                    <p>Comfort meets style for everyday wear</p>
+                    <a href="{{ url_for('products', category='kurtis') }}" class="btn btn-primary">Shop Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services -->
+{% if services %}
+<section class="services-section">
+    <div class="container">
+        <div class="section-header centered">
+            <div class="section-title">
+                <h2>Our Services</h2>
+                <p>Professional fashion services tailored to your needs</p>
+            </div>
+        </div>
+        <div class="services-grid">
+            {% for service in services %}
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas {{ service.icon or 'fa-cut' }}"></i>
+                </div>
+                <h4>{{ service.name }}</h4>
+                <p>{{ service.short_description or service.description }}</p>
+                {% if service.price %}
+                <span class="service-price">₹{{ service.price }}{{ service.price_unit or '' }}</span>
+                {% endif %}
+                <a href="{{ url_for('book_appointment') }}" class="btn btn-outline">Book Now</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Portfolio -->
+{% if portfolio_items %}
+<section class="portfolio-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-title">
+                <h2>Our Portfolio</h2>
+                <p>Showcasing our finest work and creative designs</p>
+            </div>
+            <a href="{{ url_for('portfolio') }}" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="portfolio-grid">
+            {% for item in portfolio_items %}
+            <div class="portfolio-card">
+                <div class="portfolio-image">
+                    <img src="{{ item.thumbnail or '/static/images/img1.png' }}" alt="{{ item.title }}">
+                    <div class="portfolio-overlay">
+                        <a href="{{ url_for('portfolio_detail', slug=item.slug) }}" class="btn btn-light"><i class="fas fa-eye"></i> View Project</a>
+                    </div>
+                </div>
+                <div class="portfolio-info">
+                    <span class="portfolio-category">{{ item.category }}</span>
+                    <h4>{{ item.title }}</h4>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Testimonials -->
+{% if testimonials %}
+<section class="testimonials-section">
+    <div class="container">
+        <div class="section-header centered">
+            <div class="section-title">
+                <h2 style="color: var(--white);">What Our Customers Say</h2>
+                <p style="color: var(--gray);">Real reviews from our valued customers</p>
+            </div>
+        </div>
+        <div class="testimonials-slider">
+            {% for testimonial in testimonials %}
+            <div class="testimonial-card">
+                <div class="testimonial-image">
+                    <img src="{{ testimonial.image or '/static/images/logo.png' }}" alt="{{ testimonial.name }}">
+                </div>
+                <div class="testimonial-content">
+                    <div class="testimonial-stars">
+                        {% for i in range(testimonial.rating) %}
+                        <i class="fas fa-star"></i>
+                        {% endfor %}
+                    </div>
+                    <p>"{{ testimonial.message }}"</p>
+                    <div class="testimonial-author">
+                        <h5>{{ testimonial.name }}</h5>
+                        <span>{{ testimonial.designation or 'Happy Customer' }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Bar -->
+<section class="features-bar">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-item">
+                <i class="fas fa-shipping-fast"></i>
+                <div class="feature-text">
+                    <h4>Free Shipping</h4>
+                    <p>On orders above ₹999</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-undo"></i>
+                <div class="feature-text">
+                    <h4>Easy Returns</h4>
+                    <p>7-day return policy</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-headset"></i>
+                <div class="feature-text">
+                    <h4>24/7 Support</h4>
+                    <p>Dedicated support team</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-medal"></i>
+                <div class="feature-text">
+                    <h4>Quality Guarantee</h4>
+                    <p>Premium quality assured</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-lock"></i>
+                <div class="feature-text">
+                    <h4>Secure Payments</h4>
+                    <p>100% secure checkout</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-gem"></i>
+                <div class="feature-text">
+                    <h4>Designer Touch</h4>
+                    <p>Unique designer pieces</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Tarnab Chabara{% endblock %}
+
+{% block content %}
+<div class="about-page">
+    <div class="about-hero" style="background: var(--black); color: var(--white); padding: 80px 0;">
+        <div class="container" style="text-align: center;">
+            <h1 style="font-family: var(--font-primary); font-size: 52px; margin-bottom: 15px;">About <span style="color: var(--yellow);">Tarnab Chabara</span></h1>
+            <p style="color: var(--gray); max-width: 650px; margin: 0 auto; font-size: 18px;">Where tradition meets contemporary elegance — we craft fashion that tells your story.</p>
+        </div>
+    </div>
+
+    <div class="container" style="padding: 60px 0;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;">
+            <div>
+                <h2 style="font-family: var(--font-primary); font-size: 36px; margin-bottom: 20px;">Our <span style="color: var(--yellow-dark);">Story</span></h2>
+                <p style="color: var(--black-3); line-height: 1.8; margin-bottom: 20px;">Tarnab Chabara was founded with a vision to bring the finest ethnic fashion to every woman. We believe that every woman deserves to feel beautiful, confident, and elegant in what she wears.</p>
+                <p style="color: var(--black-3); line-height: 1.8; margin-bottom: 20px;">Our team of skilled designers and master tailors work tirelessly to create pieces that blend traditional craftsmanship with modern aesthetics. Each piece is a work of art, crafted with love and attention to detail.</p>
+                <p style="color: var(--black-3); line-height: 1.8;">From handwoven silk sarees to intricately embroidered lehengas, every creation reflects our commitment to quality, elegance, and customer satisfaction.</p>
+            </div>
+            <div style="background: var(--gray-light); height: 400px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--gray-border);">
+                <i class="fas fa-tshirt" style="font-size: 120px; color: var(--yellow);"></i>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 60px;">
+            <div style="text-align: center; padding: 40px; border: 1px solid var(--gray-border);">
+                <h3 style="font-size: 42px; font-weight: 700; color: var(--yellow-dark);">50+</h3>
+                <p style="color: var(--gray); font-size: 16px;">Years of Experience</p>
+            </div>
+            <div style="text-align: center; padding: 40px; border: 1px solid var(--gray-border);">
+                <h3 style="font-size: 42px; font-weight: 700; color: var(--yellow-dark);">10K+</h3>
+                <p style="color: var(--gray); font-size: 16px;">Happy Customers</p>
+            </div>
+            <div style="text-align: center; padding: 40px; border: 1px solid var(--gray-border);">
+                <h3 style="font-size: 42px; font-weight: 700; color: var(--yellow-dark);">500+</h3>
+                <p style="color: var(--gray); font-size: 16px;">Unique Designs</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 60px 0;">
+            <div class="section-header centered" style="margin-bottom: 50px;">
+                <div class="section-title">
+                    <h2>Our <span style="color: var(--yellow-dark);">Values</span></h2>
+                    <p>What drives us every day</p>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px;">
+                <div style="padding: 30px; border: 1px solid var(--gray-border);">
+                    <i class="fas fa-gem" style="font-size: 36px; color: var(--yellow); margin-bottom: 15px;"></i>
+                    <h4 style="font-family: var(--font-primary); margin-bottom: 10px;">Quality</h4>
+                    <p style="color: var(--gray); font-size: 14px;">Premium materials and craftsmanship</p>
+                </div>
+                <div style="padding: 30px; border: 1px solid var(--gray-border);">
+                    <i class="fas fa-heart" style="font-size: 36px; color: var(--yellow); margin-bottom: 15px;"></i>
+                    <h4 style="font-family: var(--font-primary); margin-bottom: 10px;">Passion</h4>
+                    <p style="color: var(--gray); font-size: 14px;">Love and dedication in every piece</p>
+                </div>
+                <div style="padding: 30px; border: 1px solid var(--gray-border);">
+                    <i class="fas fa-hand-holding-heart" style="font-size: 36px; color: var(--yellow); margin-bottom: 15px;"></i>
+                    <h4 style="font-family: var(--font-primary); margin-bottom: 10px;">Trust</h4>
+                    <p style="color: var(--gray); font-size: 14px;">Building relationships through reliability</p>
+                </div>
+                <div style="padding: 30px; border: 1px solid var(--gray-border);">
+                    <i class="fas fa-lightbulb" style="font-size: 36px; color: var(--yellow); margin-bottom: 15px;"></i>
+                    <h4 style="font-family: var(--font-primary); margin-bottom: 10px;">Innovation</h4>
+                    <p style="color: var(--gray); font-size: 14px;">Blending tradition with modern style</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="testimonials-section">
+    <div class="container">
+        <div class="section-header centered">
+            <div class="section-title">
+                <h2 style="color: var(--white);">What Our Customers Say</h2>
+                <p style="color: var(--gray);">Real reviews from our valued customers</p>
+            </div>
+        </div>
+        <div class="testimonials-slider">
+            {% for testimonial in testimonials %}
+            <div class="testimonial-card">
+                <div class="testimonial-image">
+                    <img src="{{ testimonial.image or '/static/images/logo.png' }}" alt="{{ testimonial.name }}">
+                </div>
+                <div class="testimonial-content">
+                    <div class="testimonial-stars">
+                        {% for i in range(testimonial.rating) %}
+                        <i class="fas fa-star"></i>
+                        {% endfor %}
+                    </div>
+                    <p>"{{ testimonial.message }}"</p>
+                    <div class="testimonial-author">
+                        <h5>{{ testimonial.name }}</h5>
+                        <span>{{ testimonial.designation or 'Happy Customer' }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

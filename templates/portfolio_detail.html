@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Portfolio - {{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="portfolio-detail-page">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('portfolio') }}">Portfolio</a>
+            <span>/</span>
+            <span>{{ item.title }}</span>
+        </nav>
+
+        <div class="portfolio-detail-layout">
+            <div class="portfolio-images">
+                <div class="main-image">
+                    <img src="{{ item.thumbnail or '/static/images/portfolio-placeholder.jpg' }}" alt="{{ item.title }}">
+                </div>
+                {% if item.images %}
+                <div class="gallery-grid">
+                    {% for image in item.images.split(',') %}
+                    <div class="gallery-item">
+                        <img src="{{ image }}" alt="{{ item.title }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="portfolio-info">
+                <span class="portfolio-category">{{ item.category }}</span>
+                <h1>{{ item.title }}</h1>
+                <p class="portfolio-description">{{ item.description }}</p>
+                
+                {% if item.client_name %}
+                <div class="portfolio-meta">
+                    <div class="meta-item">
+                        <strong>Client:</strong>
+                        <span>{{ item.client_name }}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if item.link %}
+                <a href="{{ item.link }}" class="btn btn-primary" target="_blank">
+                    <i class="fas fa-external-link-alt"></i> View Live Project
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if related %}
+        <section class="related-portfolio">
+            <div class="container">
+                <div class="section-header">
+                    <h3>Related Projects</h3>
+                </div>
+                <div class="portfolio-grid portfolio-grid-3">
+                    {% for port in related %}
+                    <div class="portfolio-card">
+                        <div class="portfolio-image">
+                            <img src="{{ port.thumbnail or '/static/images/portfolio-placeholder.jpg' }}" alt="{{ port.title }}">
+                            <div class="portfolio-overlay">
+                                <a href="{{ url_for('portfolio_detail', slug=port.slug) }}" class="btn btn-light">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="portfolio-info">
+                            <h4>{{ port.title }}</h4>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

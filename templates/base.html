@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tarnab Chabara - Premium Fashion Designer{% endblock %}</title>
+    <link rel="icon" type="image/png" href="/static/images/logo.png">
+    <meta name="description" content="Tarnab Chabara - Premium Fashion Designer. Elegant sarees, lehengas, kurtis and custom stitching services.">
+    <meta name="keywords" content="fashion, designer, saree, lehenga, kurti, indian ethnic wear">
+    <meta property="og:title" content="Tarnab Chabara">
+    <meta property="og:description" content="Premium Fashion Designer">
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div id="page-wrapper">
+        <!-- Announcement Bar -->
+        <div class="announcement-bar">
+            <div class="container">
+                <p><i class="fas fa-gift"></i> Free shipping on orders above ₹999 | Use code: <strong>YELLOW10</strong> for 10% off</p>
+                <div class="announcement-links">
+                    <a href="{{ url_for('my_orders') if current_user.is_authenticated else url_for('login') }}">Track Order</a>
+                    <a href="{{ url_for('book_appointment') }}">Book Appointment</a>
+                    <a href="{{ url_for('faqs') }}">Help</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-container">
+                <div class="logo-section">
+                    <a href="{{ url_for('index') }}" class="logo">
+                        <img src="/static/images/logo.png" alt="Tarnab Chabara">
+                        <div class="logo-text">
+                            <h1>Tarnab <span>Chabara</span></h1>
+                            <span class="sub">Premium Fashion Designer</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="search-section">
+                    <form action="{{ url_for('products') }}" method="GET" class="search-form">
+                        <select name="category">
+                            <option value="">All</option>
+                            <option value="sarees">Sarees</option>
+                            <option value="lehengas">Lehengas</option>
+                            <option value="kurtis">Kurtis</option>
+                            <option value="gowns">Gowns</option>
+                        </select>
+                        <div class="search-divider"></div>
+                        <input type="text" name="search" placeholder="Search products..." autocomplete="off" id="search-input">
+                        <button type="submit"><i class="fas fa-search"></i></button>
+                    </form>
+                    <span class="search-hint">&#8618; hit enter to search</span>
+                </div>
+
+                <div class="header-actions">
+                    <a href="{{ url_for('my_wishlist') if current_user.is_authenticated else url_for('login') }}" class="action-btn" title="Wishlist">
+                        <i class="fas fa-heart"></i>
+                    </a>
+                    <div class="account-dropdown">
+                        <a href="{{ url_for('account') if current_user.is_authenticated else url_for('login') }}" class="action-btn" title="Account">
+                            <i class="fas fa-user"></i>
+                        </a>
+                        {% if current_user.is_authenticated %}
+                        <div class="dropdown-menu">
+                            <a href="{{ url_for('account') }}"><i class="fas fa-home"></i> My Account</a>
+                            <a href="{{ url_for('my_orders') }}"><i class="fas fa-box"></i> My Orders</a>
+                            <a href="{{ url_for('my_addresses') }}"><i class="fas fa-map-marker-alt"></i> Addresses</a>
+                            <a href="{{ url_for('profile') }}"><i class="fas fa-user-cog"></i> Profile Settings</a>
+                            {% if current_user.is_admin %}
+                            <a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+                            {% endif %}
+                            <div style="border-top: 1px solid var(--gray-border);"></div>
+                            <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('cart') }}" class="cart-btn" title="Shopping Cart">
+                        <i class="fas fa-shopping-bag"></i>
+                        {% if get_cart_count() > 0 %}
+                        <span class="cart-count">{{ get_cart_count() }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <div class="nav-container">
+                <ul class="nav-menu">
+                    <li><a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+                    <li class="dropdown">
+                        <a href="{{ url_for('products') }}" class="nav-link {% if request.endpoint == 'products' %}active{% endif %}">Shop <i class="fas fa-chevron-down"></i></a>
+                        <div class="mega-menu">
+                            <div class="mega-menu-content">
+                                <div class="mega-column">
+                                    <h4>Categories</h4>
+                                    <a href="{{ url_for('products') }}">All Products</a>
+                                    <a href="{{ url_for('products', category='sarees') }}">Sarees</a>
+                                    <a href="{{ url_for('products', category='lehengas') }}">Lehengas</a>
+                                    <a href="{{ url_for('products', category='kurtis') }}">Kurtis</a>
+                                    <a href="{{ url_for('products', category='gowns') }}">Gowns</a>
+                                </div>
+                                <div class="mega-column">
+                                    <h4>Collections</h4>
+                                    <a href="{{ url_for('products', sort='newest') }}">New Arrivals</a>
+                                    <a href="{{ url_for('products') }}">Best Sellers</a>
+                                    <a href="{{ url_for('products') }}">Featured</a>
+                                    <a href="{{ url_for('products') }}">Sale</a>
+                                </div>
+                                <div class="mega-column">
+                                    <h4>Services</h4>
+                                    <a href="{{ url_for('services') }}">Custom Stitching</a>
+                                    <a href="{{ url_for('book_appointment') }}">Book Appointment</a>
+                                    <a href="{{ url_for('portfolio') }}">Our Portfolio</a>
+                                </div>
+                                <div class="mega-column mega-image">
+                                    <img src="/static/images/img1.png" alt="Collection">
+                                    <a href="{{ url_for('products') }}" class="btn btn-outline" style="border-color: var(--yellow); color: var(--yellow);">Shop Now</a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li><a href="{{ url_for('portfolio') }}" class="nav-link {% if request.endpoint == 'portfolio' %}active{% endif %}">Portfolio</a></li>
+                    <li><a href="{{ url_for('services') }}" class="nav-link {% if request.endpoint == 'services' %}active{% endif %}">Services</a></li>
+                    <li><a href="{{ url_for('blog') }}" class="nav-link {% if request.endpoint == 'blog' %}active{% endif %}">Blog</a></li>
+                    <li><a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">About</a></li>
+                    <li><a href="{{ url_for('contact') }}" class="nav-link {% if request.endpoint == 'contact' %}active{% endif %}">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Quick Contact Bar -->
+        <div class="quick-contact-bar">
+            <div class="container">
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <span>+91 98765 43210</span>
+                </div>
+                <div class="contact-item hide-mobile">
+                    <i class="fas fa-envelope"></i>
+                    <span>info@tarnabchabara.com</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Mumbai, India</span>
+                </div>
+                <div class="social-icons">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Three.js Canvas -->
+        <div id="three-canvas-container"></div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    <button type="button" class="close" data-dismiss="alert" style="float: right; background: none; border: none; color: inherit; font-size: 20px; cursor: pointer;">&times;</button>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Newsletter -->
+        <section class="newsletter-section">
+            <div class="container">
+                <div class="newsletter-content">
+                    <div class="newsletter-text">
+                        <h3>Subscribe to <span>Our Newsletter</span></h3>
+                        <p>Get updates on new collections, offers and exclusive deals.</p>
+                    </div>
+                    <form action="{{ url_for('subscribe') }}" method="POST" class="newsletter-form">
+                        <input type="email" name="email" placeholder="Enter your email" required>
+                        <input type="text" name="name" placeholder="Your name">
+                        <button type="submit" class="btn">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-column">
+                        <div class="footer-logo">
+                            <img src="/static/images/logo.png" alt="Tarnab Chabara">
+                            <h4>Tarnab Chabara</h4>
+                        </div>
+                        <p>Elegant fashion designs for the modern woman. Quality craftsmanship meets contemporary style. We bring you the finest ethnic wear collections.</p>
+                        <div class="footer-social">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-pinterest-p"></i></a>
+                            <a href="#"><i class="fab fa-youtube"></i></a>
+                        </div>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Quick Links</h4>
+                        <ul>
+                            <li><a href="{{ url_for('index') }}">Home</a></li>
+                            <li><a href="{{ url_for('products') }}">Shop</a></li>
+                            <li><a href="{{ url_for('portfolio') }}">Portfolio</a></li>
+                            <li><a href="{{ url_for('services') }}">Services</a></li>
+                            <li><a href="{{ url_for('about') }}">About Us</a></li>
+                            <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Customer Service</h4>
+                        <ul>
+                            <li><a href="{{ url_for('faqs') }}">FAQs</a></li>
+                            <li><a href="{{ url_for('shipping_info') }}">Shipping Policy</a></li>
+                            <li><a href="{{ url_for('returns') }}">Return Policy</a></li>
+                            <li><a href="{{ url_for('privacy') }}">Privacy Policy</a></li>
+                            <li><a href="{{ url_for('terms') }}">Terms & Conditions</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Contact Us</h4>
+                        <ul class="contact-info">
+                            <li><i class="fas fa-map-marker"></i> Mumbai, Maharashtra, India</li>
+                            <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                            <li><i class="fas fa-envelope"></i> info@tarnabchabara.com</li>
+                            <li><i class="fas fa-clock"></i> Mon - Sat: 10AM - 8PM</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <p>&copy; {{ now().year }} Tarnab Chabara. All rights reserved.</p>
+                    <div class="payment-methods">
+                        <i class="fab fa-cc-visa"></i>
+                        <i class="fab fa-cc-mastercard"></i>
+                        <i class="fab fa-cc-paypal"></i>
+                        <i class="fab fa-cc-amex"></i>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" aria-label="Toggle menu">
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </button>
+
+        <!-- Quick View Modal -->
+        <div class="modal" id="quick-view-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center;">
+            <div class="modal-content" style="background: var(--white); max-width: 700px; width: 90%; padding: 30px; position: relative;">
+                <button class="modal-close" style="position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 28px; cursor: pointer; color: var(--black);">&times;</button>
+                <div id="quick-view-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="/static/script.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

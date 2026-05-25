@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Appointment - Tarnab Chabara{% endblock %}
+
+{% block content %}
+<div class="appointment-page">
+    <div class="container">
+        <div class="section-header centered">
+            <h1>Book an Appointment</h1>
+            <p>Schedule a consultation with our fashion expert</p>
+        </div>
+        
+        <div class="appointment-layout">
+            <div class="appointment-form">
+                <form method="POST">
+                    <div class="form-group">
+                        <label>Select Service</label>
+                        <select name="service_id" required>
+                            <option value="">Choose a service</option>
+                            {% for service in services %}
+                            <option value="{{ service.id }}">{{ service.name }} - ₹{{ service.price }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Preferred Date</label>
+                            <input type="date" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Preferred Time</label>
+                            <select name="time" required>
+                                <option value="">Select time</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="12:00">12:00 PM</option>
+                                <option value="14:00">02:00 PM</option>
+                                <option value="15:00">03:00 PM</option>
+                                <option value="16:00">04:00 PM</option>
+                                <option value="17:00">05:00 PM</option>
+                                <option value="18:00">06:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Additional Notes</label>
+                        <textarea name="notes" rows="4" placeholder="Tell us about your requirements..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Book Appointment</button>
+                </form>
+            </div>
+            
+            <div class="appointment-info">
+                <h3>Contact Information</h3>
+                <div class="info-item">
+                    <i class="fas fa-map-marker"></i>
+                    <span>Mumbai, Maharashtra, India</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-phone"></i>
+                    <span>+91 98765 43210</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>info@tarnabchabara.com</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Mon - Sat: 10AM - 8PM</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

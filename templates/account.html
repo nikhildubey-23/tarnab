@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}My Account - Tarnab Chabara{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <div class="container">
+        <h1>My Account</h1>
+        
+        <div class="account-layout">
+            <aside class="account-sidebar">
+                <div class="user-info">
+                    <img src="{{ current_user.profile_image or '/static/images/user-placeholder.jpg' }}" alt="{{ current_user.username }}">
+                    <h3>{{ current_user.get_full_name() }}</h3>
+                    <p>{{ current_user.email }}</p>
+                </div>
+                
+                <ul class="account-menu">
+                    <li class="active"><a href="{{ url_for('account') }}"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="{{ url_for('my_orders') }}"><i class="fas fa-box"></i> My Orders</a></li>
+                    <li><a href="{{ url_for('my_addresses') }}"><i class="fas fa-map-marker"></i> Addresses</a></li>
+                    <li><a href="{{ url_for('my_wishlist') }}"><i class="fas fa-heart"></i> Wishlist</a></li>
+                    <li><a href="{{ url_for('profile') }}"><i class="fas fa-user-cog"></i> Profile Settings</a></li>
+                    <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </aside>
+            
+            <div class="account-content">
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-box"></i>
+                        <div class="stat-info">
+                            <span class="stat-number">{{ orders|length }}</span>
+                            <span class="stat-label">Total Orders</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-shopping-bag"></i>
+                        <div class="stat-info">
+                            <span class="stat-number">{{ wishlist_items|length }}</span>
+                            <span class="stat-label">Wishlist Items</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-wallet"></i>
+                        <div class="stat-info">
+                            <span class="stat-number">₹{{ "%.2f"|format(current_user.wallet_balance) }}</span>
+                            <span class="stat-label">Wallet Balance</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-orders">
+                    <h3>Recent Orders</h3>
+                    {% if orders %}
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders[:5] %}
+                            <tr>
+                                <td>#{{ order.order_number }}</td>
+                                <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+                                <td>{{ order.items|length }} items</td>
+                                <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                                <td><span class="status-badge {{ order.status }}">{{ order.get_status_display() }}</span></td>
+                                <td><a href="{{ url_for('order_detail', order_id=order.id) }}">View</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p>No orders yet. <a href="{{ url_for('products') }}">Start shopping!</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

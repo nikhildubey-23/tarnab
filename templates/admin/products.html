@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="admin-container">
+        <aside class="admin-sidebar">
+            <ul class="admin-menu">
+                <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+                <li class="active"><a href="{{ url_for('admin_products') }}">Products</a></li>
+                <li><a href="{{ url_for('admin_orders') }}">Orders</a></li>
+                <li><a href="{{ url_for('admin_users') }}">Users</a></li>
+                <li><a href="{{ url_for('admin_settings') }}">Settings</a></li>
+            </ul>
+        </aside>
+        
+        <div class="admin-content">
+            <div class="admin-header">
+                <h1>Products</h1>
+                <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Product</a>
+            </div>
+            
+            <div class="filter-bar">
+                <a href="{{ url_for('admin_products') }}" class="filter-btn">All</a>
+                <a href="{{ url_for('admin_products', status='low_stock') }}" class="filter-btn">Low Stock</a>
+                <a href="{{ url_for('admin_products', status='out_of_stock') }}" class="filter-btn">Out of Stock</a>
+            </div>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.id }}</td>
+                        <td>
+                            <div class="product-cell">
+                                <img src="{{ product.thumbnail or '/static/images/product-placeholder.jpg' }}" alt="{{ product.name }}">
+                                <span>{{ product.name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ product.sku }}</td>
+                        <td>{{ product.category.name if product.category else '-' }}</td>
+                        <td>₹{{ "%.2f"|format(product.price) }}</td>
+                        <td>
+                            {% if product.stock > product.low_stock_threshold %}
+                            <span class="badge badge-success">{{ product.stock }}</span>
+                            {% elif product.stock > 0 %}
+                            <span class="badge badge-warning">{{ product.stock }}</span>
+                            {% else %}
+                            <span class="badge badge-danger">0</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.is_featured %}<span class="badge badge-info">Featured</span>{% endif %}
+                            {% if product.is_bestseller %}<span class="badge badge-primary">Bestseller</span>{% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('admin_edit_product', id=product.id) }}" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i></a>
+                                <a href="{{ url_for('admin_delete_product', id=product.id) }}" class="btn btn-sm btn-outline" onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

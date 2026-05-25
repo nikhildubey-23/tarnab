@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Tarnab Chabara{% endblock %}
+
+{% block content %}
+<div class="product-detail-page">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('products') }}">Shop</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </nav>
+
+        <div class="product-detail-layout">
+            <div class="product-gallery">
+                <div class="main-image">
+                    <img src="{{ product.thumbnail or '/static/images/img1.png' }}" alt="{{ product.name }}" id="main-product-image">
+                </div>
+                <div class="thumbnail-grid">
+                    <div class="thumbnail active">
+                        <img src="{{ product.thumbnail or '/static/images/img1.png' }}" alt="{{ product.name }}" onclick="changeImage('{{ product.thumbnail or '/static/images/img1.png' }}')">
+                    </div>
+                    <div class="thumbnail">
+                        <img src="/static/images/img2.png" alt="{{ product.name }}" onclick="changeImage('/static/images/img2.png')">
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-info-section">
+                <div class="product-badges">
+                    {% if product.is_new %}
+                    <span class="badge badge-new">New Arrival</span>
+                    {% endif %}
+                    {% if product.is_sale %}
+                    <span class="badge badge-sale">Sale</span>
+                    {% endif %}
+                    {% if product.is_bestseller %}
+                    <span class="badge badge-hot">Bestseller</span>
+                    {% endif %}
+                </div>
+
+                <h1>{{ product.name }}</h1>
+
+                <div class="product-rating">
+                    <div class="stars">
+                        {% for i in range(5) %}
+                        <i class="fas fa-star {% if i < product.rating %}filled{% endif %}"></i>
+                        {% endfor %}
+                    </div>
+                    <span>{{ "%.1f"|format(product.rating) }} ({{ product.review_count }} reviews)</span>
+                </div>
+
+                <p class="sku">SKU: {{ product.sku }}</p>
+
+                <div class="product-price">
+                    <span class="current-price">₹{{ "%.2f"|format(product.price) }}</span>
+                    {% if product.compare_price and product.compare_price > 0 %}
+                    <span class="original-price">₹{{ "%.2f"|format(product.compare_price) }}</span>
+                    <span class="discount-badge">{{ product.discount_percent }}% OFF</span>
+                    {% endif %}
+                </div>
+
+                <div class="short-description">
+                    {{ product.short_description or product.description[:200] if product.description else 'Experience the elegance of premium fashion craftsmanship.' }}
+                </div>
+
+                <form class="add-to-cart-form" method="POST" action="{{ url_for('add_to_cart') }}">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+
+                    <div class="option-group">
+                        <label>Size:</label>
+                        <div class="size-options">
+                            <label class="size-option">
+                                <input type="radio" name="size" value="S" checked>
+                                <span>S</span>
+                            </label>
+                            <label class="size-option">
+                                <input type="radio" name="size" value="M">
+                                <span>M</span>
+                            </label>
+                            <label class="size-option">
+                                <input type="radio" name="size" value="L">
+                                <span>L</span>
+                            </label>
+                            <label class="size-option">
+                                <input type="radio" name="size" value="XL">
+                                <span>XL</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="quantity-group">
+                        <label>Quantity:</label>
+                        <div class="quantity-selector">
+                            <button type="button" onclick="decreaseQuantity()"><i class="fas fa-minus"></i></button>
+                            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock or 10 }}" id="product-quantity">
+                            <button type="button" onclick="increaseQuantity()"><i class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="stock-status">
+                        {% if product.stock > 10 %}
+                        <span class="in-stock"><i class="fas fa-check-circle"></i> In Stock ({{ product.stock }} available)</span>
+                        {% elif product.stock > 0 %}
+                        <span class="low-stock"><i class="fas fa-exclamation-circle"></i> Hurry! Only {{ product.stock }} left</span>
+                        {% else %}
+                        <span class="out-of-stock"><i class="fas fa-times-circle"></i> Out of Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="submit" class="btn btn-primary btn-lg" {% if product.stock <= 0 %}disabled{% endif %}>
+                            <i class="fas fa-shopping-bag"></i> Add to Cart
+                        </button>
+                        <button type="button" class="btn btn-outline btn-lg" onclick="addToWishlist({{ product.id }})">
+                            <i class="fas fa-heart"></i> Wishlist
+                        </button>
+                    </div>
+                </form>
+
+                <div class="product-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-share"></i>
+                        <span>Share: </span>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-tabs">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="description">Description</button>
+                <button class="tab-btn" data-tab="specifications">Specifications</button>
+                <button class="tab-btn" data-tab="reviews">Reviews ({{ product.review_count }})</button>
+            </div>
+
+            <div class="tabs-content">
+                <div class="tab-panel active" id="description">
+                    <div class="description-content">
+                        {{ product.description or 'Premium quality fashion piece crafted with care. Made from the finest materials to ensure comfort and elegance.' }}
+                    </div>
+                </div>
+
+                <div class="tab-panel" id="specifications">
+                    <table class="specifications-table">
+                        <tr><th>Material</th><td>Premium Quality Fabric</td></tr>
+                        <tr><th>Care Instructions</th><td>Dry Clean Only</td></tr>
+                        <tr><th>SKU</th><td>{{ product.sku }}</td></tr>
+                        <tr><th>Category</th><td>{{ product.category_id or 'Fashion' }}</td></tr>
+                    </table>
+                </div>
+
+                <div class="tab-panel" id="reviews">
+                    <div class="reviews-summary">
+                        <div class="rating-overview">
+                            <div class="overall-rating">
+                                <span class="rating-number" style="font-size: 48px; font-weight: 700;">{{ "%.1f"|format(product.rating) }}</span>
+                                <div class="stars">
+                                    {% for i in range(5) %}
+                                    <i class="fas fa-star {% if i < product.rating %}filled{% endif %}" style="font-size: 20px;"></i>
+                                    {% endfor %}
+                                </div>
+                                <span>{{ product.review_count }} reviews</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if reviews %}
+                    <div class="reviews-list" style="margin-top: 30px;">
+                        {% for review in reviews %}
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="review-author">
+                                    <img src="/static/images/logo.png" alt="User" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                                    <div>
+                                        <h5>Verified Customer</h5>
+                                        <span class="review-date">{{ review.created_at[:10] if review.created_at else 'Recent' }}</span>
+                                    </div>
+                                </div>
+                                <div class="review-rating">
+                                    {% for i in range(review.rating) %}
+                                    <i class="fas fa-star filled"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% if review.title %}
+                            <h4>{{ review.title }}</h4>
+                            {% endif %}
+                            <p>{{ review.comment }}</p>
+                            <div class="review-actions" style="margin-top: 15px;">
+                                <button onclick="markHelpful({{ review.id }})" style="background: none; border: 1px solid var(--gray-border); padding: 8px 15px; cursor: pointer; font-size: 13px;">
+                                    <i class="fas fa-thumbs-up"></i> Helpful ({{ review.helpful_count or 0 }})
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="no-reviews" style="text-align: center; padding: 40px;">
+                        <p>No reviews yet. Be the first to review this product!</p>
+                    </div>
+                    {% endif %}
+
+                    {% if current_user.is_authenticated %}
+                    <div class="write-review-form" style="margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--gray-border);">
+                        <h3 style="font-family: var(--font-primary); margin-bottom: 20px;">Write a Review</h3>
+                        <form method="POST" action="{{ url_for('add_review', product_id=product.id) }}">
+                            <div class="rating-input" style="margin-bottom: 20px;">
+                                <label style="display: block; font-weight: 600; margin-bottom: 10px;">Your Rating:</label>
+                                <div class="star-rating">
+                                    {% for i in range(5, 0, -1) %}
+                                    <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}" {% if i == 5 %}checked{% endif %} style="display: none;">
+                                    <label for="star{{ i }}" style="cursor: pointer; font-size: 24px; color: var(--gray-border);"><i class="fas fa-star"></i></label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <input type="text" name="title" placeholder="Review Title" style="width: 100%; padding: 12px; border: 1px solid var(--gray-border);">
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <textarea name="comment" placeholder="Write your review..." rows="5" style="width: 100%; padding: 12px; border: 1px solid var(--gray-border);"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="login-to-review" style="text-align: center; padding: 30px;">
+                        <p>Please <a href="{{ url_for('login') }}" style="color: var(--yellow-dark); font-weight: 600;">login</a> to write a review.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if related %}
+    <section class="related-products" style="padding: 60px 0;">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>Related Products</h2>
+                    <p>You may also like</p>
+                </div>
+            </div>
+            <div class="products-grid products-grid-4">
+                {% for product in related %}
+                <div class="product-card">
+                    <div class="product-image">
+                        <a href="{{ url_for('product_detail', slug=product.slug) }}">
+                            <img src="{{ product.thumbnail or '/static/images/img1.png' }}" alt="{{ product.name }}">
+                        </a>
+                    </div>
+                    <div class="product-info">
+                        <h3><a href="{{ url_for('product_detail', slug=product.slug) }}">{{ product.name }}</a></h3>
+                        <div class="product-price">
+                            <span class="current-price">₹{{ "%.2f"|format(product.price) }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

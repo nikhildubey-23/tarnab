@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Addresses - Tarnab Chabara{% endblock %}
+
+{% block content %}
+<div class="addresses-page">
+    <div class="container">
+        <h1>My Addresses</h1>
+        
+        <div class="addresses-layout">
+            <div class="addresses-list">
+                {% for address in addresses %}
+                <div class="address-card {% if address.is_default %}default{% endif %}">
+                    <div class="address-type">
+                        <i class="fas fa-{% if address.address_type == 'home' %}home{% else %}building{% endif %}"></i>
+                        <span>{{ address.address_type or 'Address' }}</span>
+                    </div>
+                    <div class="address-content">
+                        <h3>{{ address.name }}</h3>
+                        <p>{{ address.street }}</p>
+                        <p>{{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
+                        <p>{{ address.country }}</p>
+                        <p>{{ address.phone }}</p>
+                    </div>
+                    {% if address.is_default %}
+                    <span class="default-badge">Default</span>
+                    {% endif %}
+                    <div class="address-actions">
+                        <button class="btn btn-sm btn-outline">Edit</button>
+                        <button class="btn btn-sm btn-outline">Delete</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="add-address-form">
+                <h3>Add New Address</h3>
+                <form method="POST">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Address Type</label>
+                            <select name="address_type">
+                                <option value="home">Home</option>
+                                <option value="office">Office</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="name" placeholder="Full Name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Street Address</label>
+                        <textarea name="street" placeholder="Full Address" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" name="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label>State</label>
+                            <input type="text" name="state" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>PIN Code</label>
+                            <input type="text" name="pincode" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" name="phone">
+                        </div>
+                    </div>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="is_default">
+                        <span>Set as default address</span>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Save Address</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

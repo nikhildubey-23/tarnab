@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Services - Tarnab Chabara{% endblock %}
+
+{% block content %}
+<div class="services-page">
+    <div class="container">
+        <div class="section-header centered">
+            <div class="section-title">
+                <h2>Our Services</h2>
+                <p>Professional fashion services tailored to your needs</p>
+            </div>
+        </div>
+
+        <div class="services-grid">
+            {% for service in services %}
+            <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas {{ service.icon or 'fa-cut' }}"></i>
+                </div>
+                <h4>{{ service.name }}</h4>
+                <p>{{ service.short_description or service.description }}</p>
+                {% if service.price %}
+                <span class="service-price">₹{{ service.price }}{{ service.price_unit or '' }}</span>
+                {% endif %}
+                {% if service.duration %}
+                <div class="service-duration">
+                    <i class="fas fa-clock"></i> {{ service.duration }}
+                </div>
+                {% endif %}
+                <a href="{{ url_for('book_appointment') }}" class="btn btn-outline">Book Now</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="process-section">
+            <div class="section-header centered">
+                <div class="section-title">
+                    <h2>How It Works</h2>
+                    <p>Simple steps to get your dream outfit</p>
+                </div>
+            </div>
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h4>Book Appointment</h4>
+                    <p>Schedule your appointment online or call us</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h4>Consultation</h4>
+                    <p>Discuss your requirements with our designer</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h4>Customization</h4>
+                    <p>We create your custom piece with precision</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h4>Delivery</h4>
+                    <p>Receive your finished product with joy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

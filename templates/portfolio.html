@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Portfolio - Tarnab Chabara{% endblock %}
+
+{% block content %}
+<div class="portfolio-page">
+    <div class="container">
+        <div class="section-header centered">
+            <div class="section-title">
+                <h2>Our Portfolio</h2>
+                <p>Showcasing our finest work and collections</p>
+            </div>
+        </div>
+
+        <div class="portfolio-categories">
+            <a href="{{ url_for('portfolio') }}" class="{% if not current_category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+            <a href="{{ url_for('portfolio', category=cat) }}" class="{% if current_category == cat %}active{% endif %}">{{ cat }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="portfolio-grid">
+            {% for item in portfolio_items %}
+            <div class="portfolio-card">
+                <div class="portfolio-image">
+                    <img src="{{ item.thumbnail or '/static/images/img1.png' }}" alt="{{ item.title }}">
+                    <div class="portfolio-overlay">
+                        <a href="{{ url_for('portfolio_detail', slug=item.slug) }}" class="btn btn-light">
+                            <i class="fas fa-eye"></i> View Project
+                        </a>
+                    </div>
+                </div>
+                <div class="portfolio-info">
+                    <span class="portfolio-category">{{ item.category }}</span>
+                    <h4>{{ item.title }}</h4>
+                    <p style="color: var(--gray); font-size: 14px; margin-top: 8px;">{{ item.description[:100] if item.description else '' }}...</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not portfolio_items %}
+        <div class="empty-state">
+            <i class="fas fa-images"></i>
+            <h3>No Portfolio Items</h3>
+            <p>Portfolio items are being added. Check back later!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
